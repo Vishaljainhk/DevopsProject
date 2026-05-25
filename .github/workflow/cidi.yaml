@@ -1,0 +1,27 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Build and push frontend
+      run: |
+        docker build -t ghcr.io/${{ github.repository }}/frontend:latest frontend
+        echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        docker push ghcr.io/${{ github.repository }}/frontend:latest
+
+    - name: Build and push backend
+      run: |
+        docker build -t ghcr.io/${{ github.repository }}/backend:latest backend
+        docker push ghcr.io/${{ github.repository }}/backend:latest
+
+    - name: Build and push auth
+      run: |
+        docker build -t ghcr.io/${{ github.repository }}/auth:latest auth
+        docker push ghcr.io/${{ github.repository }}/auth:latest
